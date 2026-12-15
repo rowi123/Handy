@@ -36,7 +36,15 @@ fn main() {
     // Must run after transcribe staging because that helper recreates transcribe-libs/.
     stage_vc_runtime_dlls();
 
-    tauri_build::build()
+    // requireAdministrator: Handy has to send input (paste) to elevated windows,
+    // which UIPI blocks from an unelevated process. Elevating also lets the
+    // single-instance handoff (WM_COPYDATA) cross integrity levels, so a manual
+    // launch of a running instance still reaches it. The manifest is only used
+    // when the target triple contains "windows".
+    let windows = tauri_build::WindowsAttributes::new()
+        .app_manifest(include_str!("windows-app-manifest.xml"));
+    tauri_build::try_build(tauri_build::Attributes::new().windows_attributes(windows))
+        .expect("failed to run tauri build script")
 }
 
 /// Link clang's compiler runtime, which provides `__isPlatformVersionAtLeast`.

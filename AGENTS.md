@@ -49,6 +49,14 @@ curl -L -o src-tauri/resources/models/silero-vad-v6.2-F32.gguf https://huggingfa
 
 For detailed platform-specific build setup, see [BUILD.md](BUILD.md).
 
+**Rebuild after code changes (always):** After changing application code (Rust or frontend), rebuild the app binary before reporting the work done, so the binary that is running matches the source. Passing tests does not update the running app.
+
+1. Quit any running Handy instance first. Windows locks a running `handy.exe`, and the single-instance plugin makes a second launch hand off to the old instance instead of starting the new binary.
+2. Dev build first, for testing: run `bun run tauri dev` in the background. It builds the debug binary, starts the Vite dev server, and launches the dev app. Wait until the dev app is running, then ask the user to test the changed behavior and wait for their confirmation. Do not run the full build yet. `bun run tauri dev` is long-running; leave it running in the background while the user tests.
+3. Full build only after the user confirms the dev build works: quit the dev instance, then run `bun run tauri build --no-bundle`. This produces the release binary at `src-tauri/target/release/handy.exe` and rebuilds the frontend assets it embeds. It is a local build: the goal is an updated binary to run, not an installer, so skip the bundling step. Do not use plain `bun run tauri build` locally; its MSI bundling/signing step fails in this environment (`program not found`) after the binary is already built, which is noise, not a build failure. Installer bundles are only for release packaging, not for the local rebuild loop. Never substitute plain `cargo build --release`: the Tauri CLI enables the `custom-protocol` feature that embeds `dist/` and serves it in the app, so a plain cargo binary instead loads the dev URL (`http://localhost:1420`) and the window shows 404.
+4. Relaunch `src-tauri/target/release/handy.exe` if an instance was running before the rebuild.
+5. Verify the result: the exe `LastWriteTime` is newer than the edited source files, and the running process `StartTime` is after the build finished. Report the dev test and the full build as separate steps; the user's test covers the dev binary, not the release binary.
+
 ## Architecture Overview
 
 Handy is a cross-platform desktop speech-to-text application built with Tauri 2.x (Rust backend + React/TypeScript frontend).
