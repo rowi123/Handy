@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 import type { TextReplacementRule } from "@/bindings";
 
 import { Dropdown, SettingContainer } from "@/components/ui";
@@ -68,6 +68,16 @@ export const TextReplacementSettings: React.FC = () => {
     setDraftRules((rules) => rules.filter((_, i) => i !== index));
   };
 
+  const moveRule = (index: number, offset: -1 | 1) => {
+    setDraftRules((rules) => {
+      const target = index + offset;
+      if (target < 0 || target >= rules.length) return rules;
+      const next = [...rules];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  };
+
   const handleSave = () => {
     updateSetting("text_replacements", draftRules);
   };
@@ -109,7 +119,7 @@ export const TextReplacementSettings: React.FC = () => {
               )}
               variant="compact"
               disabled={updating}
-              className="flex-1 min-w-[150px]"
+              className="flex-1 min-w-[100px]"
             />
             <Input
               type="text"
@@ -122,7 +132,7 @@ export const TextReplacementSettings: React.FC = () => {
               )}
               variant="compact"
               disabled={updating}
-              className="flex-1 min-w-[150px]"
+              className="flex-1 min-w-[100px]"
             />
             <Dropdown
               options={[
@@ -141,6 +151,28 @@ export const TextReplacementSettings: React.FC = () => {
               }
               disabled={updating}
             />
+            <Button
+              onClick={() => moveRule(index, -1)}
+              variant="secondary"
+              size="md"
+              disabled={updating || index === 0}
+              aria-label={t("settings.postProcessing.textReplacements.moveUp")}
+              className="shrink-0"
+            >
+              <ChevronUp size={16} />
+            </Button>
+            <Button
+              onClick={() => moveRule(index, 1)}
+              variant="secondary"
+              size="md"
+              disabled={updating || index === draftRules.length - 1}
+              aria-label={t(
+                "settings.postProcessing.textReplacements.moveDown",
+              )}
+              className="shrink-0"
+            >
+              <ChevronDown size={16} />
+            </Button>
             <Button
               onClick={() => removeRule(index)}
               variant="secondary"

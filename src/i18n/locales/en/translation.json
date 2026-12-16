@@ -702,6 +702,8 @@
         "enabled": "Enabled",
         "addRule": "Add Rule",
         "deleteRule": "Delete Rule",
+        "moveUp": "Move Rule Up",
+        "moveDown": "Move Rule Down",
         "autoNewlinePreset": "Add Regex Auto Newline Rule",
         "sentenceNewlinePreset": "Add Normal Auto Newline Rules",
         "presetWarning": "Warning: use either the regex auto-newline rule or the normal auto-newline rules, not both. Using both creates extra blank lines.",

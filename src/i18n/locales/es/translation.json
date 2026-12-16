@@ -702,6 +702,8 @@
         "enabled": "Enabled",
         "addRule": "Add Rule",
         "deleteRule": "Delete Rule",
+        "moveUp": "Move Rule Up",
+        "moveDown": "Move Rule Down",
         "autoNewlinePreset": "Add Regex Auto Newline Rule",
         "save": "Save Rules",
         "empty": "No rules yet. Add a rule or a preset to start.",
